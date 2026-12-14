@@ -1,13 +1,84 @@
 # Nuclleo
 
-Marketplace comunitário: usuários entram em comunidades da sua região, publicam anúncios de venda ou de procura ("compra"), conversam com quem se interessou, fecham a negociação e avaliam um ao outro. Administradores analisam denúncias e aplicam sanções (suspensão, banimento).
+[Documentação do projeto](https://docs.google.com/document/d/1p9X3yVl2zrielUDfeyDQt40x4T5ccRGgrFa-IdGcJw8/edit?usp=sharing)
 
-| Parte | Tecnologia | Pasta |
-|---|---|---|
-| Back-end (API REST + WebSocket) | Java 21, Spring Boot 3.5, Spring Security (JWT), JPA, PostgreSQL | `nuclleo/nuclleo` |
-| Front-end (web e Android) | Angular 20, Ionic, Capacitor | `nuclleo/nuclleoFront` |
+Link do vídeo de demonstração do projeto: [LINK_DO_VIDEO](https://youtu.be/PgJHhTR2QDE)
 
-Produção: a API roda no Render (`https://nuclleo.onrender.com`, via `Dockerfile`) e o banco no Neon (PostgreSQL). As fotos ficam num serviço de arquivos separado (`ARQUIVOS_API_URL`).
+## Sobre
+
+O **Nuclleo** é um marketplace comunitário para quem compra e vende produtos usados dentro da própria região. Os usuários entram em comunidades, publicam anúncios de venda ou de procura ("compra"), conversam com os interessados, fecham a negociação e avaliam um ao outro. O projeto nasceu como alternativa aos grupos de "catira" do WhatsApp, onde os anúncios se perdem no meio das conversas e o número de telefone e dados pessoais de todos os integrantes ficam expostos.
+
+### Problema que resolve
+
+- **Anúncios perdidos e mal organizados** nos grupos de WhatsApp, que obrigam a reenviar a mesma postagem várias vezes
+- **Exposição de dados pessoais** (telefone e perfil) a todos os integrantes de um grupo, o que abre brecha para golpes
+
+### Diferenciais
+
+- **Catálogo fixo por comunidade**, com busca por título ou descrição e filtro por venda ou compra
+- **Anúncio de compra:** o usuário publica um anúncio de compra e quem tem o produto entra em contato
+- **Privacidade:** a negociação acontece no chat interno, sem trocar telefone, e CPF, CEP e e-mail não aparecem para outros usuários
+- **Comunidades próximas** pelo CEP, para negociar pessoalmente na região
+- **Reputação:** avaliação de 1 a 5 ao fim de cada negociação, com a média visível no perfil
+- **Moderação:** denúncias analisadas por administradores, com suspensão temporária, banimento e histórico de sanções
+
+## Tecnologias
+
+### Frontend
+
+| Tecnologia | Descrição |
+|------------|--------|-----------|
+| [Angular](https://angular.dev/) | Framework principal |
+| [Ionic Framework](https://ionicframework.com/) | UI Framework |
+| [Capacitor](https://capacitorjs.com/) | Build do app Android |
+| TypeScript | Linguagem |
+| STOMP / SockJS | Chat e notificações em tempo real |
+
+### Backend
+
+| Tecnologia | Descrição |
+|------------|--------|-----------|
+| [Java](https://www.oracle.com/java/) | Linguagem versão 21 |
+| [Spring Boot](https://spring.io/projects/spring-boot) | Framework (API REST e WebSocket) versão 3.5 |
+| Spring Security + JWT | Autenticação e perfis `USUARIO` e `ADMINISTRADOR` |
+| Spring Data JPA | Persistência |
+| [PostgreSQL (Neon)](https://neon.com) | Banco de dados |
+| [Render](https://render.com) | Hospedagem da API (via `Dockerfile`) |
+| Swagger (springdoc) | Documentação da API |
+
+### APIs externas
+
+- **[ViaCEP](https://viacep.com.br/):** valida o CEP e retorna cidade e UF
+- **Gerenciador de Arquivos:** serviço separado que recebe as imagens, armazena no Cloudinary e devolve a URL pública (`ARQUIVOS_API_URL`)
+
+### DevOps & Ferramentas
+
+- **Controle de Versão**: Git
+- **Gerenciador de Pacotes**: npm (front) e Maven (back)
+- **Contêiner**: Docker
+
+---
+
+## Arquitetura
+
+```
+Nuclleo
+├── .vscode
+├── documentacao
+├── nuclleo
+│   ├── .vscode
+│   ├── .env.example
+│   ├── nuclleo (Backend)
+│   │   └── src
+│   │       └── ...
+│   └── nuclleoFront (Frontend)
+│       └── src
+│           └── ...
+├── .gitignore
+├── index.html
+├── netlify.toml
+└── README.md
+```
 
 ## Rodando o back-end
 
@@ -18,28 +89,6 @@ Produção: a API roda no Render (`https://nuclleo.onrender.com`, via `Dockerfil
    cd nuclleo/nuclleo && ./mvnw spring-boot:run
    ```
 3. A documentação da API fica em `http://localhost:8080/swagger-ui.html`.
-
-### Variáveis de ambiente
-
-| Variável | Obrigatória | Para quê |
-|---|---|---|
-| `DATABASE_URL` | sim | JDBC do PostgreSQL (`jdbc:postgresql://host/banco?sslmode=require`) |
-| `DATABASE_USERNAME` / `DATABASE_PASSWORD` | sim | Credenciais do banco |
-| `JWT_SECRET` | **sim em produção** | Chave que assina os tokens (mínimo de 32 caracteres). Localmente há um valor padrão |
-| `ARQUIVOS_API_URL` | não | Serviço de upload de fotos |
-
-### Profiles
-
-- **padrão (local):** mostra o SQL no log e os detalhes de erro, e aceita a chave JWT padrão.
-- **`prod`:** ativado pelo `Dockerfile` (`SPRING_PROFILES_ACTIVE=prod`). Não mostra stack trace nem SQL e **não sobe sem `JWT_SECRET`**. Ver `application-prod.yaml`.
-
-### Testes
-
-```bash
-cd nuclleo/nuclleo && ./mvnw test
-```
-
-São testes unitários (sem banco): regras de conta suspensa, privacidade do CPF/CEP/e-mail, acesso às transações e ao chat, e segurança do WebSocket.
 
 ## Rodando o front-end
 
@@ -62,17 +111,13 @@ O arquivo `nuclleo/nuclleo/src/main/resources/import.sql` cria usuários de test
 
 > ⚠️ O script começa com `TRUNCATE` em todas as tabelas, então **apaga todos os dados**. Use só em banco de desenvolvimento, nunca no de produção.
 
-## Segurança e privacidade (resumo)
+## Segurança e privacidade
 
 - Autenticação por JWT. Perfis `USUARIO` e `ADMINISTRADOR` (`SecurityConfig`).
-- CPF, CEP e e-mail só aparecem nas respostas para o próprio usuário e para o admin (`DadoPessoalSerializer`). Para os outros, a API manda só `possuiCpf`/`possuiCep`.
-- Transações e histórico de conversas: só os participantes veem.
-- WebSocket: exige token no CONNECT. Cada canal (`/topic/chat/{id}`, `/topic/comunidade/{id}`, `/topic/notificacoes/{id}`, `/topic/admin/...`) só aceita quem tem direito a ele (`WebSocketAuthInterceptor`).
-- No front, as rotas têm guards: `usuarioGuard`, `adminGuard` e `autenticadoGuard`.
 
-## Paginação
+## Autores
 
-Listagens que crescem com o uso vêm em páginas:
+- **Emanuel Caetano Rangel** - *Desenvolvimento* - [@COLE_AQUI](https://github.com/COLE_AQUI)
+- **Gustavo Ferreira Pedrosa** - *Desenvolvimento* - [@COLE_AQUI](https://github.com/COLE_AQUI)
 
-- chats (privado e da comunidade): `?antesDe={idMensagem}&limite=50`. Sem `antesDe` vêm as mais recentes.
-- anúncios da comunidade, denúncias e usuários (admin): `?page=0&size=20`. A resposta é `{ content, page: { number, size, totalElements, totalPages } }`.
+---
