@@ -27,19 +27,20 @@ O **Nuclleo** é um marketplace comunitário para quem compra e vende produtos u
 ### Frontend
 
 | Tecnologia | Descrição |
-|------------|--------|-----------|
-| [Angular](https://angular.dev/) | Framework principal |
-| [Ionic Framework](https://ionicframework.com/) | UI Framework |
-| [Capacitor](https://capacitorjs.com/) | Build do app Android |
+|------------|-----------|
+| [Angular](https://angular.dev/) | Framework principal (versão 20) |
+| [Ionic Framework](https://ionicframework.com/) | UI Framework (versão 8) |
+| [Capacitor](https://capacitorjs.com/) | Build do app Android (versão 8) |
 | TypeScript | Linguagem |
 | STOMP / SockJS | Chat e notificações em tempo real |
+| [Netlify](https://www.netlify.com/) | Hospedagem do front web |
 
 ### Backend
 
 | Tecnologia | Descrição |
-|------------|--------|-----------|
-| [Java](https://www.oracle.com/java/) | Linguagem versão 21 |
-| [Spring Boot](https://spring.io/projects/spring-boot) | Framework (API REST e WebSocket) versão 3.5 |
+|------------|-----------|
+| [Java](https://www.oracle.com/java/) | Linguagem (versão 21) |
+| [Spring Boot](https://spring.io/projects/spring-boot) | Framework para API REST e WebSocket (versão 3.5) |
 | Spring Security + JWT | Autenticação e perfis `USUARIO` e `ADMINISTRADOR` |
 | Spring Data JPA | Persistência |
 | [PostgreSQL (Neon)](https://neon.com) | Banco de dados |
@@ -117,7 +118,7 @@ O arquivo `nuclleo/nuclleo/src/main/resources/import.sql` cria usuários de test
 
 ## Autores
 
-- **Emanuel Caetano Rangel** - *Desenvolvimento* - [@COLE_AQUI](https://github.com/COLE_AQUI)
-- **Gustavo Ferreira Pedrosa** - *Desenvolvimento* - [@COLE_AQUI](https://github.com/COLE_AQUI)
+- **Emanuel Caetano Rangel** - [@e-rangel](https://github.com/e-rangel)
+- **Gustavo Ferreira Pedrosa** - [@gustavofp07](https://github.com/gustavofp07)
 
 ---
